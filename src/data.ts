@@ -78,6 +78,10 @@ export const experience: Job[] = [
 
 export type Project = {
   title: string;
+  // Matches a case study in src/lib/projects.ts; the card links to /projects/<slug>
+  slug?: string;
+  // My role on the project, shown under the title
+  role?: string;
   description: string;
   tech: string[];
   // Without an image the card shows a placeholder with the project title
@@ -89,7 +93,18 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: "Goom Verify — Payment Verification Platform",
+    slug: "goomverify",
+    role: "Lead Software Engineer · Web, Mobile & Backend",
+    description:
+      "Payment verification for businesses in Ethiopia. Staff scan a receipt QR code, photograph the success screen or type the transaction ID, and Goom Verify checks it with telebirr or the bank itself, blocks reuse across branches and reconciles every payment nightly by bank, staff and branch.",
+    tech: ["Flutter", "React", "TypeScript", "FastAPI", "PostgreSQL", "Docker"],
+    image: "/images/goomverify/cover.jpg",
+    live: "https://goomverify.et",
+  },
+  {
     title: "Bunaproof — Coffee Traceability Platform",
+    slug: "bunaproof",
     description:
       "Bunaproof is a coffee traceability platform designed to improve transparency and trust across the coffee supply chain. It connects coffee-related operations through a digital system that helps track products, manage workflows, and provide useful insights. I contributed to building the platform’s backend using Django and FastAPI, including backend services and AI-powered coffee classification and recommendation features.",
     tech: ["Python", "FastAPI", "Django", "Machine Learning", "PostgreSQL", "REST API"],
@@ -98,6 +113,7 @@ export const projects: Project[] = [
   },
   {
     title: "Mini-Order",
+    slug: "mini-order",
     description:
       "A modular Go microservices e-commerce system with dual REST & gRPC protocols, Kafka event streaming, and distributed Saga transaction rollback for atomic order-stock coordination.",
     tech: ["Go", "gRPC", "Apache Kafka", "Docker", "PostgreSQL", "REST API"],
@@ -106,6 +122,7 @@ export const projects: Project[] = [
   },
     {
     title: "Goom CRM",
+    slug: "goom-crm",
     description:
       "A modular monolith customer relationship management system engineered in Go with structured logging, RBAC, domain-driven clean architecture, and responsive UI.",
     tech: ["Go", "PostgreSQL", "Docker", "REST API", "Tailwind CSS"],
@@ -115,6 +132,7 @@ export const projects: Project[] = [
   },
   {
     title: "Event Booking System",
+    slug: "event-booking",
     description:
       "A high-concurrency ticket reservation engine preventing race conditions and overbooking through Redis distributed locks and transactional isolation under burst traffic.",
     tech: ["Go", "Redis", "PostgreSQL", "Docker", "REST API"],
@@ -123,6 +141,7 @@ export const projects: Project[] = [
   },
   {
     title: "NextStop",
+    slug: "nextstop",
     description:
       "Real-time municipal bus telemetry and transit tracking platform streaming live GPS coordinates over WebSockets to interactive route maps with low latency updates.",
     tech: ["TypeScript", "Node.js", "WebSocket", "React", "PostgreSQL"],
@@ -131,6 +150,7 @@ export const projects: Project[] = [
   },
   {
     title: "FinTrack",
+    slug: "fintrack",
     description:
       "A high-performance personal finance and budget analytics API with automated recurring transaction categorization, ledger reconciliations, and secure JWT auth.",
     tech: ["Python", "FastAPI", "PostgreSQL", "Docker", "JWT"],
@@ -141,6 +161,7 @@ export const projects: Project[] = [
 
   {
     title: "Perceptron & SVM Dual Form",
+    slug: "perceptron-svm",
     description:
       "Mathematical first-principles implementation of the Perceptron algorithm and Support Vector Machine dual formulation using quadratic programming in pure NumPy without frameworks.",
     tech: ["Python", "NumPy", "Linear Algebra", "Optimization", "Machine Learning"],

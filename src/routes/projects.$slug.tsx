@@ -1,7 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { CustomCursor } from "@/components/CustomCursor";
-import { getProject, projects, type Project } from "@/lib/projects";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { getProject, projects, type Project, type Shot } from "@/lib/projects";
 import { RESUME_URL, PROFILE, SITE_URL } from "@/lib/constants";
 import {
   ArrowLeft,
@@ -13,6 +12,9 @@ import {
   Box,
   ChevronRight,
   FileText,
+  UserRound,
+  Smartphone,
+  Monitor,
 } from "lucide-react";
 
 export const Route = createFileRoute("/projects/$slug")({
@@ -35,6 +37,7 @@ export const Route = createFileRoute("/projects/$slug")({
     const keywords = p
       ? `${p.name}, ${p.tech.join(", ")}, Bethe Bayou, Addis Ababa University, AAiT, architecture case study, backend project, distributed systems, microservices, ${p.stack}`
       : "Bethe Bayou, project";
+    const ogImage = p?.image ? `${SITE_URL}${p.image}` : `${SITE_URL}/og-image.png`;
 
     const schemaData = p
       ? JSON.stringify({
@@ -58,7 +61,7 @@ export const Route = createFileRoute("/projects/$slug")({
               },
               inLanguage: "en-US",
               about: p.tech.map((t) => ({ "@type": "Thing", name: t })),
-              image: `${SITE_URL}/og-image.png`,
+              image: ogImage,
             },
             {
               "@type": "BreadcrumbList",
@@ -100,14 +103,14 @@ export const Route = createFileRoute("/projects/$slug")({
         { property: "og:url", content: url },
         {
           property: "og:image",
-          content: `${SITE_URL}/og-image.png`,
+          content: ogImage,
         },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: desc },
         {
           name: "twitter:image",
-          content: `${SITE_URL}/og-image.png`,
+          content: ogImage,
         },
       ],
       links: [
@@ -151,23 +154,17 @@ function ProjectPage() {
   const next = projects[(idx + 1) % projects.length];
 
   return (
-    <div className="relative min-h-screen w-full bg-background text-foreground overflow-x-hidden selection:bg-accent selection:text-white">
-      {/* Ambient Radial Glow Orbs */}
-      <div className="landing-circle1" aria-hidden="true" />
-      <div className="landing-circle2" aria-hidden="true" />
-
-      {/* Interactive Custom Cursor */}
-      <CustomCursor />
-
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-background text-foreground">
       <main className="relative z-10 mx-auto min-h-screen w-full max-w-4xl px-6 py-12 sm:py-20">
         {/* ── Sticky Header ── */}
         <header className="flex items-center justify-between">
           <Link
             to="/"
+            hash="projects"
             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-all hover:text-foreground hover:-translate-x-1"
           >
             <ArrowLeft size={16} />
-            Back to Overview
+            All Projects
           </Link>
           <div className="flex items-center gap-3">
             <a
@@ -186,7 +183,7 @@ function ProjectPage() {
         {/* ── Hero Section ── */}
         <section className="mt-12">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-muted/60 border border-border px-3 py-1 text-[11px] font-mono font-semibold text-accent">
+            <span className="rounded-full bg-muted/60 border border-border px-3 py-1 text-[11px] font-mono font-semibold text-foreground">
               {project.year}
             </span>
             <span className="text-[11px] text-muted-foreground/50">·</span>
@@ -209,6 +206,12 @@ function ProjectPage() {
         <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-muted-foreground">
           {project.tagline}
         </p>
+        {project.role && (
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground/85">
+            <UserRound size={13} aria-hidden />
+            {project.role}
+          </p>
+        )}
 
         {/* Action Buttons */}
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -228,7 +231,7 @@ function ProjectPage() {
               href={project.live}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-muted/30 px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/60"
+              className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/30 px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/60"
             >
               <ExternalLink size={15} />
               Live Demo
@@ -237,7 +240,7 @@ function ProjectPage() {
         </div>
 
         {project.video && (
-          <div className="mt-8 overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/[0.08] bg-muted/20 shadow-md">
+          <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-md">
             <video
               src={project.video}
               autoPlay
@@ -249,10 +252,20 @@ function ProjectPage() {
             />
           </div>
         )}
+
+        {!project.video && project.image && (
+          <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-muted/20 shadow-md">
+            <img
+              src={project.image}
+              alt={`${project.name} cover`}
+              className="w-full object-cover"
+            />
+          </div>
+        )}
       </section>
 
       {/* ── Divider ── */}
-      <hr className="mt-12 border-black/[0.06]" />
+      <hr className="mt-12 border-border" />
 
       {/* ── About (Two-column on desktop) ── */}
       <section className="mt-12">
@@ -269,6 +282,34 @@ function ProjectPage() {
         </div>
       </section>
 
+      {/* ── Mobile App Screens ── */}
+      {project.appScreens && project.appScreens.length > 0 && (
+        <section className="mt-14">
+          <SectionHeading icon={<Smartphone size={16} />} title="Mobile App" />
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
+            {project.appScreens.map((shot) => (
+              <li key={shot.src}>
+                <ShotFigure shot={shot} phone />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ── Website Screenshots ── */}
+      {project.screenshots && project.screenshots.length > 0 && (
+        <section className="mt-14">
+          <SectionHeading icon={<Monitor size={16} />} title="Website" />
+          <ul className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2">
+            {project.screenshots.map((shot) => (
+              <li key={shot.src}>
+                <ShotFigure shot={shot} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* ── Key Highlights ── */}
       <section className="mt-14">
         <SectionHeading icon={<Layers size={16} />} title="Key Highlights" />
@@ -276,9 +317,9 @@ function ProjectPage() {
           {project.highlights.map((h, i) => (
             <div
               key={i}
-              className="flex gap-3 rounded-xl border border-black/[0.06] bg-muted/15 p-4 transition-colors hover:bg-muted/30"
+              className="flex gap-3 rounded-xl border border-border bg-muted/15 p-4 transition-colors hover:bg-muted/30"
             >
-              <span className="mt-0.5 shrink-0 text-accent">
+              <span className="mt-0.5 shrink-0 text-foreground/70">
                 <ChevronRight size={14} />
               </span>
               <span className="text-[14px] leading-relaxed text-foreground/85">
@@ -295,7 +336,7 @@ function ProjectPage() {
           icon={<Workflow size={16} />}
           title="Architecture & Design"
         />
-        <div className="mt-5 rounded-2xl border border-black/[0.06] bg-muted/10 p-6">
+        <div className="mt-5 rounded-2xl border border-border bg-muted/10 p-6">
           <p className="text-[15px] leading-relaxed text-foreground/85">
             {project.architecture.overview}
           </p>
@@ -311,7 +352,7 @@ function ProjectPage() {
           {project.architecture.decisions.map((d, i) => (
             <div
               key={i}
-              className="rounded-xl border border-black/[0.06] bg-card/40 p-5 transition-colors hover:bg-card/70"
+              className="rounded-xl border border-border bg-card/40 p-5 transition-colors hover:bg-card/70"
             >
               <div className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-foreground/10 text-[11px] font-bold text-foreground/70">
@@ -342,7 +383,7 @@ function ProjectPage() {
               {project.architecture.components.map((c, i) => (
                 <div
                   key={i}
-                  className="flex flex-col gap-1.5 rounded-xl border border-black/[0.06] bg-muted/15 p-4 transition-colors hover:bg-muted/30"
+                  className="flex flex-col gap-1.5 rounded-xl border border-border bg-muted/15 p-4 transition-colors hover:bg-muted/30"
                 >
                   <div className="flex items-center gap-2">
                     <Box
@@ -369,7 +410,7 @@ function ProjectPage() {
             <p className="mb-4 text-sm font-semibold text-foreground/90">
               Request / Data Flow
             </p>
-            <div className="rounded-2xl border border-black/[0.06] bg-muted/10 p-5">
+            <div className="rounded-2xl border border-border bg-muted/10 p-5">
               <ol className="space-y-0">
                 {project.architecture.dataFlow.map((step, i) => (
                   <li key={i} className="flex items-start gap-3 py-2.5">
@@ -382,7 +423,7 @@ function ProjectPage() {
                       </span>
                       {i <
                         (project.architecture.dataFlow?.length ?? 0) - 1 && (
-                        <div className="ml-[3px] mt-1 h-4 border-l-2 border-dashed border-black/[0.08]" />
+                        <div className="ml-[3px] mt-1 h-4 border-l-2 border-dashed border-border" />
                       )}
                     </div>
                   </li>
@@ -399,7 +440,7 @@ function ProjectPage() {
           {project.tech.map((t) => (
             <span
               key={t}
-              className="inline-flex items-center rounded-full border border-black/[0.06] bg-muted/30 px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80"
+              className="inline-flex items-center rounded-full border border-border bg-muted/30 px-3.5 py-1.5 text-[12.5px] font-medium text-foreground/80"
             >
               {t}
             </span>
@@ -408,7 +449,7 @@ function ProjectPage() {
       </section>
 
       {/* ── Navigation Footer ── */}
-      <footer className="mt-16 flex items-center justify-between border-t border-black/[0.06] pt-6">
+      <footer className="mt-16 flex items-center justify-between border-t border-border pt-6">
         <Link
           to="/projects/$slug"
           params={{ slug: prev.slug }}
@@ -420,7 +461,11 @@ function ProjectPage() {
           />
           {prev.name}
         </Link>
-        <Link to="/" className="text-xs text-muted-foreground hover:text-foreground">
+        <Link
+          to="/"
+          hash="projects"
+          className="text-xs text-muted-foreground hover:text-foreground"
+        >
           all projects
         </Link>
         <Link
@@ -437,6 +482,32 @@ function ProjectPage() {
       </footer>
     </main>
     </div>
+  );
+}
+
+/* ── Screenshot with caption; opens the full-size image ── */
+function ShotFigure({ shot, phone = false }: { shot: Shot; phone?: boolean }) {
+  return (
+    <figure className={phone ? "mx-auto w-full max-w-[240px]" : undefined}>
+      <a href={shot.src} target="_blank" rel="noopener noreferrer" className="group block">
+        <img
+          src={shot.src}
+          alt={shot.alt}
+          loading="lazy"
+          decoding="async"
+          className={
+            phone
+              ? "aspect-[600/1243] w-full drop-shadow-xl transition-transform duration-300 group-hover:-translate-y-1"
+              : "w-full rounded-xl border border-border shadow-sm transition-opacity group-hover:opacity-90"
+          }
+        />
+      </a>
+      <figcaption
+        className={`mt-3 text-[12.5px] leading-snug text-muted-foreground ${phone ? "text-center" : ""}`}
+      >
+        {shot.caption}
+      </figcaption>
+    </figure>
   );
 }
 

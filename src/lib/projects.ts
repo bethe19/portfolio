@@ -1,14 +1,28 @@
+// One screenshot in a case study gallery
+export type Shot = {
+  src: string;
+  alt: string;
+  caption: string;
+};
+
 export type Project = {
   slug: string;
   name: string;
   tagline: string;
   stack: string;
   year: string;
+  // My role on the project, shown on the case study page
+  role?: string;
   github?: string;
   live?: string;
   logo?: string;
   video?: string;
+  // Cover image shown at the top of the case study when there is no video
   image?: string;
+  // Portrait phone screens of the mobile app
+  appScreens?: Shot[];
+  // Landscape screenshots of the website or web app
+  screenshots?: Shot[];
   about: string[];
   highlights: string[];
   tech: string[];
@@ -21,6 +35,160 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    slug: "goomverify",
+    name: "Goom Verify",
+    tagline:
+      "Payment verification for businesses in Ethiopia. Every telebirr and bank payment is checked with the provider itself, not trusted from a screenshot, then reconciled nightly by bank, staff member and branch.",
+    stack: "Flutter · React · FastAPI · PostgreSQL",
+    year: "2026",
+    role: "Lead Software Engineer (Web, Mobile & Backend)",
+    live: "https://goomverify.et",
+    image: "/images/goomverify/cover.jpg",
+    appScreens: [
+      {
+        src: "/images/goomverify/app-home.webp",
+        alt: "Goom Verify staff home screen with today's verified total, a transaction ID field and supported payment methods",
+        caption: "Staff home: type or scan the transaction ID",
+      },
+      {
+        src: "/images/goomverify/app-checking.webp",
+        alt: "Processing Verification dialog reading Connecting with bank",
+        caption: "Checking the payment with the bank",
+      },
+      {
+        src: "/images/goomverify/app-bank-details.webp",
+        alt: "Payment Verified sheet showing the amount, bank channel, sender and reference",
+        caption: "Details confirmed by the provider",
+      },
+      {
+        src: "/images/goomverify/app-verified.webp",
+        alt: "Verified screen showing what the customer paid, split into bill and tip, and who paid",
+        caption: "Verified, with bill and tip kept apart",
+      },
+      {
+        src: "/images/goomverify/app-my-day.webp",
+        alt: "My Day screen with the staff member's sales, tips, digital and cash counts and recent activity",
+        caption: "My Day: each staff member's sales and tips",
+      },
+      {
+        src: "/images/goomverify/app-owner-dashboard.webp",
+        alt: "Owner dashboard with total net sales across branches, recent verifications and staff work today",
+        caption: "Owner dashboard across all branches",
+      },
+    ],
+    screenshots: [
+      {
+        src: "/images/goomverify/web-hero.webp",
+        alt: "Goom Verify website hero: Verified at the table. Reconciled every night.",
+        caption: "goomverify.et landing page",
+      },
+      {
+        src: "/images/goomverify/web-why.webp",
+        alt: "Three fraud cases the app catches: an edited screenshot, a receipt shown twice and a payment sent to someone else",
+        caption: "The three cases it catches: edited screenshots, reused receipts and wrong accounts",
+      },
+      {
+        src: "/images/goomverify/web-reconcile.webp",
+        alt: "Nightly reconciliation by channel and by staff member, with duplicate receipts blocked",
+        caption: "Nightly reconciliation by bank, staff member and branch",
+      },
+      {
+        src: "/images/goomverify/web-owners.webp",
+        alt: "Owner features: per-branch access, staff logins and PINs, and an activity log no one can edit",
+        caption: "Owner controls and the activity log",
+      },
+    ],
+    about: [
+      "Goom Verify is a payment verification and reconciliation service for Ethiopian businesses that take telebirr and bank transfers, such as cafés with several staff and branches. Fake or reused payment screenshots are a common way to lose money at the counter, so Goom Verify never trusts the picture: it looks each transaction up with the bank or wallet provider itself.",
+      "I lead engineering across the whole product: the staff mobile app for Android and iPhone, the owner web dashboard, and the backend that verifies payments, prevents duplicates across branches, runs nightly reconciliation and produces reports.",
+    ],
+    highlights: [
+      "Verifies payments directly with the provider for telebirr, CBE, CBE Birr, Dashen Bank, Bank of Abyssinia and Siinqee Bank",
+      "Three ways to capture a payment: scan the receipt QR code, photograph the success screen, or type the transaction ID",
+      "Duplicate detection across every branch, so one transaction pays one bill, once",
+      "Flags transfers sent to the wrong receiving account and alerts the owner when that account changes",
+      "Nightly reconciliation by bank, staff member and branch, with cash and tips kept separate from sales",
+      "Daily to yearly reports as PDF or CSV, with Ethiopian calendar dates and days on Addis Ababa time",
+    ],
+    tech: [
+      "Flutter",
+      "Dart",
+      "Google ML Kit",
+      "React",
+      "TypeScript",
+      "TanStack Start",
+      "Tailwind CSS",
+      "Python",
+      "FastAPI",
+      "SQLAlchemy",
+      "PostgreSQL",
+      "Docker",
+      "Caddy",
+    ],
+    architecture: {
+      overview:
+        "Goom Verify has three parts. Staff use the mobile app at the counter to capture a payment. The backend checks that payment with the provider, applies the business rules and records it. Owners use the web dashboard to manage branches, staff and receiving accounts, review the activity log, and run reconciliation and reports.",
+      decisions: [
+        {
+          title: "Verify at the source, never the screenshot",
+          detail:
+            "A payment screenshot can be edited or reused, so it is only used to find the transaction ID. The backend looks the transaction up with the bank or telebirr and checks the amount and the receiving account against the provider's own receipt before the payment counts as verified.",
+        },
+        {
+          title: "On-device receipt reading",
+          detail:
+            "When staff photograph a customer's success screen, the photo is read on the phone and then deleted. Only the extracted transaction details reach the server, so customers' screenshots never leave the phone.",
+        },
+        {
+          title: "One transaction, one bill, across every branch",
+          detail:
+            "Transaction IDs are unique per business rather than per branch or device. A payment already used at one branch is rejected at every other branch, which closes the easiest way to reuse a single transfer.",
+        },
+        {
+          title: "Tamper-evident activity log",
+          detail:
+            "Every verification and every change to staff, PINs and receiving accounts is written to an activity log that no one can edit. Changing the receiving account also alerts the owner, because that is how money gets redirected.",
+        },
+        {
+          title: "Local time, local calendar, local data",
+          detail:
+            "Business days run on Addis Ababa time, reports can use the Ethiopian calendar, and payment records are stored in Ethiopia. Reconciliation matches how owners already close their day.",
+        },
+      ],
+      components: [
+        {
+          name: "Staff Mobile App (Flutter)",
+          role: "Android and iPhone app for scanning QR receipts, reading success screens with on-device ML Kit text recognition and entering transaction IDs, signed in with per-staff PINs",
+        },
+        {
+          name: "Owner Web Dashboard (React)",
+          role: "Branches, staff, receiving accounts, activity log, reconciliation and reports",
+        },
+        {
+          name: "Verification API (FastAPI)",
+          role: "Looks transactions up with each bank and telebirr and checks amount, receiver and duplicates",
+        },
+        {
+          name: "Reconciliation & Reporting",
+          role: "Nightly reconciliation by bank, staff and branch, with PDF and CSV exports",
+        },
+        {
+          name: "Audit & Alerts",
+          role: "Append-only activity log and receiving-account change alerts",
+        },
+      ],
+      dataFlow: [
+        "Staff capture a payment in the app by QR scan, success-screen photo or transaction ID",
+        "The app extracts the transaction details on the device and deletes the photo",
+        "The backend looks the transaction up with the bank or telebirr",
+        "Amount and receiving account are checked, and the ID is checked for reuse across all branches",
+        "The verified payment is recorded against the bill and written to the activity log",
+        "Each night, payments are reconciled by bank, staff member and branch",
+        "Owners review the results and export PDF or CSV reports from the web dashboard",
+      ],
+    },
+  },
   {
     slug: "bunaproof",
     name: "Bunaproof",

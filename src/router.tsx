@@ -9,6 +9,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
+    // Jump to the top on navigation instead of animating via the global `scroll-behavior: smooth`
+    scrollRestorationBehavior: "instant",
     defaultPreloadStaleTime: 0,
   });
 
